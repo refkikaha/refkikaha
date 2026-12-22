@@ -8,7 +8,9 @@
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:500 18px/1.55 NU,sans-serif}
 main{max-width:1000px;margin:0 auto;padding:20px 16px 32px}
 header{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:16px}
-h1{font:20px/1.3 PS,monospace;margin:0}#skor{color:var(--sub)}
+h1{font:20px/1.3 PS,monospace;margin:0}#hud{display:flex;gap:20px;flex-wrap:wrap}.st{width:200px;font-size:15px;line-height:1.4;color:var(--sub)}.st span{display:block;white-space:nowrap}
+.bar{display:block;height:10px;margin-top:4px;background:var(--box);border:2px solid var(--edge);border-radius:3px;overflow:hidden}.bar i{display:block;height:100%;width:0;background:#6a9c93;transition:width .3s}.bar.e i{background:#d9a05b}.bar.low i{background:#d4604d}
+@media(max-width:600px){#hud{width:100%;gap:14px;flex-wrap:nowrap}.st{flex:1;width:auto;min-width:0;font-size:14px}}
 canvas{display:block;border-radius:8px 8px 0 0;width:100%;image-rendering:pixelated;cursor:pointer;touch-action:manipulation}
 #dlg{background:var(--box);border:2px solid var(--edge);border-top:0;border-radius:0 0 8px 8px;padding:16px 20px;min-height:136px}
 #dlg b{display:block;font:800 18px/1.4 NU,sans-serif;color:var(--acc);margin-bottom:8px}#dlg p{margin:0}
@@ -21,11 +23,11 @@ button:hover{border-color:var(--acc)}button:active{transform:translateY(2px)}
 footer{margin-top:20px;color:var(--sub)}footer a{color:inherit}
 @media(max-width:600px){h1{font-size:18px}#dlg{padding:12px 14px;min-height:170px}}
 </style></head><body><main>
-<header><h1>Ruang server Refki</h1><span id="skor">Server diperbaiki: 0</span></header>
+<header><h1>Ruang server Refki</h1><div id="hud"><div class="st"><span id="lv">Level 1</span><i class="bar" id="xb"><i></i></i></div><div class="st"><span id="el">Energi 80%</span><i class="bar e" id="eb"><i></i></i></div></div></header>
 <canvas id="c" role="img" aria-label="Ruang server pixel art. Semua benda di gambar juga tersedia sebagai tombol di bawah."></canvas>
 <div id="dlg" aria-live="polite"><b id="who"></b><p id="txt"></p><a id="lnk" target="_blank" rel="noopener" hidden></a></div>
-<nav aria-label="Benda di ruangan"><button id="fix" hidden>Perbaiki server!</button><button data-o="meja">Meja</button><button data-o="makan">Makan</button><button data-o="tidur">Tidur</button><button data-o="certia">Rak Certia</button><button data-o="kampus">Rak kampus</button><button data-o="kucing">Kucing</button><button data-o="tanaman">Tanaman</button><button data-o="jendela">Jendela</button></nav>
-<footer>Klik benda di ruangan, atau jalan pakai tombol panah lalu tekan E. <a href="https://github.com/refkikaha" target="_blank" rel="noopener">github.com/refkikaha</a></footer>
+<nav aria-label="Benda di ruangan"><button id="fix" hidden>Perbaiki server!</button><button data-o="meja">Meja</button><button data-o="makan">Makan</button><button data-o="kopi">Kopi</button><button data-o="tidur">Tidur</button><button data-o="certia">Rak Certia</button><button data-o="kampus">Rak kampus</button><button data-o="kucing">Kucing</button><button data-o="tanaman">Tanaman</button><button data-o="jendela">Jendela</button></nav>
+<footer><span id="skor">Server diperbaiki: 0</span><br>Klik benda di ruangan, atau jalan pakai tombol panah lalu tekan E. <a href="https://github.com/refkikaha" target="_blank" rel="noopener">github.com/refkikaha</a></footer>
 </main><script>
 let g;const $=i=>document.getElementById(i),cv=$('c'),H=94,calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
 const PAL=['#2a2b36','#56647f','#c9b99f','#f0c3a0','#f6efe2'];
@@ -34,7 +36,7 @@ D={wall:'#ece3d2',w2:'#e2d7c2',floor:'#cfab86',fl:'#c49f7a',base:'#fbf6ec',sky:'
 const M={'#fff1cf':'#f6ead2','#2f9c8f':'#6a9c93','#d2452d':'#c9735a','#ffc23d':'#e6b868','#33508a':'#66789f','#3fae5a':'#7fa872','#ff4d4d':'#d4604d','#7a1f2b':'#6b3d42','#f08a3c':'#e0985e','#101828':'#2b3147','#1f4a52':'#3f5a66','#7fe3d0':'#a9d3c6','#46557a':'#6d7694','#2b3654':'#4a5270','#ffd84a':'#f7d98a','#ffe9a8':'#f3e3b3','#ff5d6c':'#dd7a7f','#ff9db0':'#eaa7ac','#6fc3ee':'#9cc9dc'};
 g=cv.getContext('2d');let night=matchMedia('(prefers-color-scheme:dark)').matches,C,VW=250,S=4,cam=0,t=0;
 const R=(x,y,w,h,c)=>{g.fillStyle=typeof c=='number'?PAL[c]:M[c]||c;g.fillRect(x,y,w,h)};
-const me={x:137,dir:1,sit:true,goal:null,act:null,pose:0},down=new Map();let fixed=0,pets=0,love=0,jump=0,grow=0,water=0,keys={},near=null;
+const me={drink:0,x:137,dir:1,sit:true,goal:null,act:null,pose:0},down=new Map();let fixed=0,pets=0,love=0,jump=0,grow=0,water=0,keys={},near=null;
 const blink=(s,p=.5)=>calm||((t/1000/s+p*7)%1)<.55;
 function theme(){C=night?N:D;document.documentElement.classList.toggle('day',!night)}
 function size(){VW=innerWidth<720?125:250;const w=cv.clientWidth;S=Math.max(1,Math.ceil(w*devicePixelRatio/VW));cv.width=VW*S;cv.height=H*S}
@@ -63,7 +65,7 @@ function walking(){const w=me.goal!=null||keys.l||keys.r,f=w&&!calm?Math.floor(t
   const h=!calm&&(t%1800)<900?0:1;
   R(25,y+35,14,6,1);R(31,y+36,2,5,0);R(23,y+40,8,2,4);R(33,y+40,8,2,4);R(23,y+42,8,1,0);R(33,y+42,8,1,0);R(31,y+40,2,2,0);
   R(22,y+22+h,20,13-h,0);R(25,y+26+h,1,8-h,1);R(38,y+26+h,1,8-h,1);R(21,y+24+h,2,9,0);R(41,y+24+h,2,9,0);R(20,y+31+h,5,4,0);R(39,y+31+h,5,4,0);R(21,y+31+h,3,3,3);R(40,y+31+h,3,3,3);R(29,y+23+h,6,1,1);R(28,y+28+h,2,1,1);R(34,y+31+h,3,1,1);
-  hf(20,y-4+h)}})}
+  hf(20,y-4+h);if(me.drink>t){const q=!calm&&(t%900)<450?1:0;R(39,y+20,6,12,0);R(27,y+13+q,10,9,'#2a2430');R(28,y+14+q,8,7,'#d2452d');R(29,y+15+q,6,1,'#fff1cf');R(37,y+15+q,2,5,'#2a2430');R(38,y+14+q,5,7,3)}}})}
 const TIDUR=[".........00......","...000000ss00....","..0hhsssssssb0...",".0hhhs000ssbbb0..",".0hhhsssssss0bb0.",".0hhhhsssss0bbb0.",".0hhhhsbbssbbb0..",".0hhhhsbbssbb0...","..0hhhhssssb0....","...000000000....."];
 const Z=()=>me.mode=='sleep';
 function bed(){
@@ -91,6 +93,7 @@ function eating(){const done=t>me.eatEnd,up=!done&&!calm&&(t%1300)>650;
  else{R(81,51,5,6,0);R(80,48,5,4,3);R(77,46,1,6,'#8f644a');R(79,46,1,6,'#8f644a')}}
 const RX=[203,225],uy=i=>24+Math.floor(i*6.75);
 function heart(x,y){R(x,y,2,1,'#ff5d6c');R(x+3,y,2,1,'#ff5d6c');R(x,y+1,5,1,'#ff5d6c');R(x+1,y+2,3,1,'#ff5d6c');R(x+2,y+3,1,1,'#ff5d6c')}
+function popup(){if(!pop||pop.e<t)return;const k=1-(pop.e-t)/pop.d,x=Math.max(cam+34,Math.min(cam+VW-34,Z()?24:me.x)),y=(Z()?42:me.sit?17:me.mode=='eat'?17:37)-(calm?0:Math.round(k*6));g.font='5px PS';g.textAlign='center';const w=Math.ceil(g.measureText(pop.s).width)+6,cx=Math.round(x),Y=Math.max(8,y);R(cx-(w>>1)-1,Y-8,w+2,12,'#2a2430');R(cx-(w>>1),Y-7,w,10,'#fffaf0');g.fillStyle='#8f3f22';g.fillText(pop.s,cx,Y+1)}
 function draw(){
  g.setTransform(S,0,0,S,-Math.round(cam)*S,0);
  R(0,0,250,H,C.wall);for(const[x,y]of[[74,14],[80,17],[70,50],[76,53],[138,10],[190,14],[196,17],[98,48],[4,8],[205,8]]){R(x,y,7,2,C.w2)}R(0,58,250,1,C.w2);
@@ -110,7 +113,7 @@ function draw(){
  R(146,54,50,3,C.desk);R(148,57,3,16,C.d2);R(190,57,3,16,C.d2);R(174,57,16,9,C.d2);R(180,61,4,1,'#ffc23d');
  R(166,30,24,18,'#101828');R(168,32,20,14,'#1f4a52');R(176,48,4,4,'#101828');R(172,52,12,2,'#101828');
  const L=[[0,7],[2,10],[2,6],[4,9],[0,4],[2,8]],o=me.sit&&!calm?Math.floor(t/700)%6:0;for(let i=0;i<5;i++){const[a,b]=L[(i+o)%6];R(170+a,34+i*2,b,1,['#ffc23d','#7fe3d0','#fff1cf'][(i+o)%3])}
- R(156,52,10,2,'#cfd8e6');R(191,50,4,4,'#d2452d');if(blink(1.2))R(192,47,1,2,'#cfd8e6');else R(193,46,1,2,'#cfd8e6');
+ R(156,52,10,2,'#cfd8e6');if(me.drink<t){R(191,50,4,4,'#d2452d');if(blink(1.2))R(192,47,1,2,'#cfd8e6');else R(193,46,1,2,'#cfd8e6')}
  // rak server
  RX.forEach((rx,r)=>{R(rx,22,20,50,C.rack);R(rx+1,72,3,2,C.rack);R(rx+16,72,3,2,C.rack);for(let i=0;i<7;i++){const y=uy(i),bad=down.has(r*7+i),hot=!r&&i==1;R(rx+2,y,16,5,bad?(blink(1.6)?'#ff4d4d':'#7a1f2b'):hot?C.hot:C.unit);R(rx+4,y+2,5,1,C.rack);if(!bad)for(let v=0;v<3;v++)if(blink(2.4+((i*3+v+r)%5)*.9,(i*v+r)*.17))R(rx+11+v*2,y+2,1,1,hot?'#fff1cf':(i+v*2)%5?C.led:'#ffc23d')}
   if([...down.keys()].some(k=>(k/7|0)==r)){const X=r?rx+15:rx+8,Y=r?4:11;R(X-2,Y-2,6,11,'#ff4d4d');R(X,Y,2,4,'#fff');R(X,Y+5,2,2,'#fff')}});
@@ -121,37 +124,50 @@ function draw(){
  if(love>t){const a=(love-t)/1600;heart(226,Math.round(4+a*7));heart(233,Math.round(1+a*7))}
  chair();if(me.sit)sitting();else if(me.mode=='eat')eating();else if(!Z())walking();
  if(Z()){R(0,0,250,H,'#1a1c3a2e');if(calm){zz(34,34,3);}else for(let i=0;i<3;i++){const q=((t/3600+i/3)%1);zz(30+q*24+Math.sin(q*9)*2,42-q*34,q>.45?3:2)}}
+ popup();
 }
 function zz(x,y,k){x=Math.round(x);y=Math.round(y);const w=k+2,c='#f6efe2';R(x,y,w,1,c);for(let i=1;i<w-1;i++)R(x+w-1-i,y+i,1,1,c);R(x,y+w-1,w,1,c)}
 const O={
+ kopi:{at:184,box:[186,43,13,11],go(){const f=en>90;me.drink=t+2600;en=Math.min(100,en+30);say('Kopi',f?'Energinya sudah hampir penuh. Satu teguk lagi bisa deg-degan.':'Sruput. Energi naik 30%, bug jadi kelihatan lebih jelas.')}},
  makan:{at:74,box:[57,40,33,34],go(){me.mode='eat';me.eatEnd=t+6500;makan++;const m=['Mie rebus pakai telur. Makanan resmi orang yang lagi nunggu server restart.','Nambah satu mangkuk lagi. Tadi itu baru pemanasan.','Makan dulu, error-nya nggak ke mana-mana.'][(makan-1)%3];say('Makan',m)}},
  tidur:{at:40,box:[2,42,55,32],go(){me.mode='sleep';night=true;theme();lbl();say('Tidur','Ssst, Refki lagi tidur. Kacamatanya ditaruh di meja makan.')}},
- meja:{at:137,box:[126,24,70,50],go(){me.sit=true;me.dir=1;me.x=137;say('Refki','Halo, aku Refki. Sehari-hari aku mengurus server dan jaringan kampus, sekaligus bikin aplikasi web yang jalan di atasnya.')}},
- certia:{at:194,box:[201,20,23,54],go(){say('Rak Certia','Certia mengubah satu desain dan satu file Excel jadi ratusan sertifikat PDF, dibungkus dalam satu ZIP. Kodenya terbuka, lisensi MIT.','https://github.com/refkikaha/certia','Buka Certia di GitHub')}},
- kampus:{at:216,box:[224,23,23,51],go(){say('Rak kampus','Di sini jalan ujian online, presensi digital, dan pengajuan akun wifi. Kodenya privat karena dipakai internal.')}},
- kucing:{at:220,box:[223,6,24,16],go(){pets++;love=t+1600;jump=t+500;say('Kucing',['Prrrr.','Prrrrrr. Dia geser sedikit biar kamu bisa garuk belakang telinganya.','Kucing ini penunggu rak. Tugasnya menghangatkan diri di atas server.','Meong. Sudah '+pets+' kali dielus, masih mau lagi.'][Math.min(pets-1,3)])}},
- tanaman:{at:168,box:[170,0,14,21],go(){water=t+1200;grow++;say('Tanaman',grow<4?'Disiram. Tumbuh sedikit.':grow==4?'Berbunga! Ternyata cuma butuh air.':'Sudah berbunga. Jangan kebanyakan air juga.')}},
+ meja:{at:137,box:[126,24,70,50],go(){me.sit=true;me.dir=1;me.x=137;gain(10,'meja',1e9);say('Refki','Halo, aku Refki. Sehari-hari aku mengurus server dan jaringan kampus, sekaligus bikin aplikasi web yang jalan di atasnya.')}},
+ certia:{at:194,box:[201,20,23,54],go(){gain(10,'certia',1e9);say('Rak Certia','Certia mengubah satu desain dan satu file Excel jadi ratusan sertifikat PDF, dibungkus dalam satu ZIP. Kodenya terbuka, lisensi MIT.','https://github.com/refkikaha/certia','Buka Certia di GitHub')}},
+ kampus:{at:216,box:[224,23,23,51],go(){gain(10,'kampus',1e9);say('Rak kampus','Di sini jalan ujian online, presensi digital, dan pengajuan akun wifi. Kodenya privat karena dipakai internal.')}},
+ kucing:{at:220,box:[223,6,24,16],go(){pets++;gain(5,'kucing',8000);love=t+1600;jump=t+500;say('Kucing',['Prrrr.','Prrrrrr. Dia geser sedikit biar kamu bisa garuk belakang telinganya.','Kucing ini penunggu rak. Tugasnya menghangatkan diri di atas server.','Meong. Sudah '+pets+' kali dielus, masih mau lagi.'][Math.min(pets-1,3)])}},
+ tanaman:{at:168,box:[170,0,14,21],go(){water=t+1200;grow++;gain(10,'tanaman',12000);say('Tanaman',grow<4?'Disiram. Tumbuh sedikit.':grow==4?'Berbunga! Ternyata cuma butuh air.':'Sudah berbunga. Jangan kebanyakan air juga.')}},
  jendela:{at:109,box:[91,6,36,33],go(){night=!night;theme();say('Jendela',night?'Malam. Jam paling enak buat maintenance.':'Siang. Semua orang lagi pakai wifi, jangan restart apa-apa dulu.')}}};
 let makan=0;function lbl(){document.querySelector('[data-o=tidur]').textContent=Z()?'Bangun':'Tidur'}
-function bangun(){if(Z()){me.mode=null;me.x=40;lbl();return true}me.mode=null}
+function bangun(){if(Z()){me.mode=null;auto=false;me.x=40;lbl();return true}me.mode=null}
+const NAMA=['Anak magang','Teknisi','Penjaga rak','Admin jaringan','Sesepuh server'];
+let xp=0,lvl=1,en=80,enT=-1,warn=false,auto=false,pop=null;const cool={};
+try{const d=JSON.parse(localStorage.getItem('ruang-server')||'{}');if(d.lvl>0&&d.xp>=0&&d.fixed>=0){xp=Math.min(99,d.xp|0);lvl=d.lvl|0;fixed=d.fixed|0}}catch(e){}
+function hud(){$('lv').textContent='Level '+lvl+', '+NAMA[Math.min(lvl,5)-1];$('xb').firstChild.style.width=xp+'%';$('xb').title='EXP '+xp+' dari 100'}
+function gain(n,k,ms){if(k){if(cool[k]>t)return;cool[k]=t+ms}xp+=n;let up=false;while(xp>=100){xp-=100;lvl++;up=true}pop={s:up?'Naik level!':'+'+n+' EXP',e:t+(up?2600:1300),d:up?2600:1300};hud();try{localStorage.setItem('ruang-server',JSON.stringify({xp,lvl,fixed}))}catch(e){}}
+function energi(dt){const eat=me.mode=='eat'&&t<me.eatEnd;en=Math.max(0,Math.min(100,en+dt*(Z()?.008:eat?.006:-.0004)));const r=Math.round(en);
+ if(r!=enT){enT=r;$('el').textContent='Energi '+r+'%';$('eb').firstChild.style.width=r+'%';$('eb').classList.toggle('low',r<20)}
+ if(en>40)warn=false;const idle=me.goal==null&&!me.mode&&!keys.l&&!keys.r&&me.drink<t;
+ if(en<20&&!warn&&idle){warn=true;say('Refki','Hoaam, mulai ngantuk. Jalanku jadi pelan. Ada kopi, mie, atau kasur nggak?')}
+ if(en<=0&&idle)go(40,()=>{me.mode='sleep';auto=true;lbl();say('Refki','Energinya habis. Refki ketiduran, nanti bangun sendiri.')});
+ if(auto&&!Z())auto=false;if(auto&&en>=100){auto=false;use('meja')}}
 let typ;function say(w,s,l,a){$('who').textContent=w;$('lnk').hidden=!l;if(l){$('lnk').href=l;$('lnk').textContent=a}clearInterval(typ);if(calm){$('txt').textContent=s;return}let i=0;$('txt').textContent='';typ=setInterval(()=>{i+=2;$('txt').textContent=s.slice(0,i);if(i>=s.length)clearInterval(typ)},22)}
-function fix(r){const k=[...down.keys()].find(k=>r==null||(k/7|0)==r);if(k==null)return;go((k/7|0)?216:194,()=>{if(!down.has(k))return;down.delete(k);fixed++;me.pose=t+500;ui();say('Server','Beres, nyala lagi.'+(fixed%5==0?' Sudah '+fixed+' yang kamu selamatkan. Mau kerja di sini?':''))})}
+function fix(r){const k=[...down.keys()].find(k=>r==null||(k/7|0)==r);if(k==null)return;go((k/7|0)?216:194,()=>{if(!down.has(k))return;down.delete(k);fixed++;gain(25);me.pose=t+500;ui();say('Server','Beres, nyala lagi.'+(fixed%5==0?' Sudah '+fixed+' yang kamu selamatkan. Mau kerja di sini?':''))})}
 function go(x,f){bangun();me.act=f;if(calm||(me.sit&&x==137)){me.sit=x==137;me.x=x;me.dir=1;me.act=null;f();return}me.sit=false;me.goal=x}
-function use(n){if(n=='tidur'&&Z()){bangun();night=false;theme();me.pose=t+500;return say('Refki','Hoaam. Pagi! Cek server dulu, baru sarapan.')}const r={certia:0,kampus:1}[n];if(r!=null&&[...down.keys()].some(k=>(k/7|0)==r))return fix(r);const o=O[n];go(o.at,()=>{if(!['meja','makan','tidur'].includes(n))me.pose=t+500;o.go()})}
+function use(n){if(n=='tidur'&&Z()){bangun();night=false;theme();me.pose=t+500;return say('Refki','Hoaam. Pagi! Cek server dulu, baru sarapan.')}const r={certia:0,kampus:1}[n];if(r!=null&&[...down.keys()].some(k=>(k/7|0)==r))return fix(r);const o=O[n];go(o.at,()=>{if(!['meja','makan','tidur','kopi'].includes(n))me.pose=t+500;o.go()})}
 function ui(){$('skor').textContent='Server diperbaiki: '+fixed;$('fix').hidden=!down.size}
 document.querySelectorAll('[data-o]').forEach(b=>b.onclick=()=>use(b.dataset.o));$('fix').onclick=()=>fix();
 const pos=e=>{const b=cv.getBoundingClientRect();return[(e.clientX-b.left)/b.width*VW+Math.round(cam),(e.clientY-b.top)/b.height*H]};
-const hit=(x,y)=>['kucing','tanaman','jendela','makan','tidur','certia','kampus','meja'].find(n=>{const[a,b,w,h]=O[n].box;return x>=a&&x<=a+w&&y>=b&&y<=b+h});
+const hit=(x,y)=>['kucing','tanaman','jendela','makan','tidur','kopi','certia','kampus','meja'].find(n=>{const[a,b,w,h]=O[n].box;return x>=a&&x<=a+w&&y>=b&&y<=b+h});
 cv.onclick=e=>{const[x,y]=pos(e),n=hit(x,y);n?use(n):go(Math.max(8,Math.min(242,x)),()=>{})};
-cv.onmousemove=e=>{const n=hit(...pos(e));cv.title=n?{meja:'Meja Refki',certia:'Rak Certia',kampus:'Rak kampus',makan:'Meja makan',tidur:'Kasur',kucing:'Kucing',tanaman:'Tanaman',jendela:'Jendela'}[n]:''};
+cv.onmousemove=e=>{const n=hit(...pos(e));cv.title=n?{meja:'Meja Refki',certia:'Rak Certia',kampus:'Rak kampus',makan:'Meja makan',tidur:'Kasur',kopi:'Kopi',kucing:'Kucing',tanaman:'Tanaman',jendela:'Jendela'}[n]:''};
 addEventListener('keydown',e=>{const k=e.key;if(k=='ArrowLeft'||k=='ArrowRight'){keys[k=='ArrowLeft'?'l':'r']=1;me.goal=null;me.act=null;me.sit=false;bangun();e.preventDefault()}else if((k=='e'||k=='E')&&!e.repeat&&!e.ctrlKey&&!e.metaKey){const n=Object.keys(O).sort((a,b)=>Math.abs(O[a].at-me.x)-Math.abs(O[b].at-me.x))[0];use(n)}});
 addEventListener('keyup',e=>{if(e.key=='ArrowLeft')keys.l=0;if(e.key=='ArrowRight')keys.r=0});addEventListener('blur',()=>keys={});
 let nextBad=9000,last=0;
-function frame(n){const dt=Math.min(50,n-last);last=n;t+=dt;const v=dt*.07;
+function frame(n){const dt=Math.min(50,n-last);last=n;t+=dt;const v=dt*(en<20?.04:.07);energi(dt);
  if(keys.l||keys.r){me.dir=keys.r?1:-1;me.x=Math.max(8,Math.min(242,me.x+me.dir*v))}
  else if(me.goal!=null){const d=me.goal-me.x;if(Math.abs(d)<=v){me.x=me.goal;me.goal=null;me.dir=1;const f=me.act;me.act=null;f&&f()}else{me.dir=Math.sign(d);me.x+=me.dir*v}}
  if(t>nextBad){nextBad=t+9000+Math.random()*9000;if(down.size<3){let k=Math.random()*14|0;if(k!=1)down.set(k,1);ui()}}
  const want=Math.max(0,Math.min(250-VW,(me.sit?155:me.x)-VW/2));cam=calm?want:cam+(want-cam)*Math.min(1,dt/180);
  draw();requestAnimationFrame(frame)}
-theme();size();cam=Math.max(0,Math.min(250-VW,155-VW/2));addEventListener('resize',size);say('Refki','Selamat datang di ruang server. Klik apa saja, atau suruh aku makan dan tidur. Kalau ada rak yang muncul tanda seru, tolong bantu perbaiki.');requestAnimationFrame(frame);
+theme();size();hud();$('skor').textContent='Server diperbaiki: '+fixed;cam=Math.max(0,Math.min(250-VW,155-VW/2));addEventListener('resize',size);say('Refki','Selamat datang di ruang server. Klik apa saja, atau suruh aku makan dan tidur. Kalau ada rak yang muncul tanda seru, tolong bantu perbaiki biar levelmu naik.');requestAnimationFrame(frame);
 </script></body></html>
